@@ -22,7 +22,7 @@
     <link rel="icon" href="/subway-qr-guide/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/subway-qr-guide/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/subway-qr-guide/apple-touch-icon-180x180.png" />
-    <style>.boot-top{height:calc(92px + env(safe-area-inset-top));background:#10253f}.boot{text-align:center;max-width:30em;margin:0 auto;padding:48px 20px;font:600 17px/1.5 system-ui,sans-serif}.boot p{margin:0 0 14px}.boot[hidden]{display:none}.boot a{color:#111a26;background:#ff7a00;border-radius:16px;padding:12px 22px;text-decoration:none;display:inline-block}</style>
+    <style>.boot-top{height:calc(92px + env(safe-area-inset-top));background:#10253f}.boot{text-align:center;max-width:30em;margin:0 auto;padding:48px 20px;font:600 17px/1.5 system-ui,sans-serif}.boot p{margin:0 0 14px}.boot[hidden]{display:none}#boot-wait span{display:inline-block}#boot-wait{animation:10ms .8s both boot}@keyframes boot{0%{opacity:0}}.boot a{color:#111a26;background:#ff7a00;border-radius:16px;padding:12px 22px;text-decoration:none;display:inline-block}</style>
     <script>
       // For when the app itself cannot start (plain old JavaScript on purpose): a browser too old to read it, or files that do
       // not arrive. A new version may just have taken the old one's files away: then one reload (a minute apart at least, as
@@ -38,18 +38,37 @@
             }
           } catch (x) {}
         }
+        // the page's looks alone are missing: asked for again a few times (without them it is a bare list of words)
+        if (tag === 'LINK' && file) {
+          var link = e.target, n = Number(link.getAttribute('data-try'));
+          if (n < 4) setTimeout(function () {
+            var next = link.cloneNode();
+            next.setAttribute('data-try', n + 1);
+            link.parentNode.replaceChild(next, link);
+          }, [1500, 5000, 15000, 40000][n]);
+        }
         var old = !file && /SyntaxError/.test(String(e.message || e.error));
         var note = (tag === 'SCRIPT' || old) && document.getElementById(old ? 'boot-old' : 'boot-net');
         if (note) note.hidden = false;
+        if (note && document.getElementById('boot-wait')) document.getElementById('boot-wait').hidden = true;
       }, true);
+      // a line so slow that nobody knows whether anything is still coming
+      setTimeout(function () {
+        var note = document.getElementById('boot-net');
+        if (note && document.getElementById('boot-old').hidden) note.hidden = false;
+      }, 20000);
     </script>
-    <script type="module" crossorigin src="/subway-qr-guide/assets/main-D7oZnjSK.js"></script>
-    <link rel="modulepreload" crossorigin href="/subway-qr-guide/assets/lines-AF23amBe.js">
-    <link rel="stylesheet" crossorigin href="/subway-qr-guide/assets/main-mqYD8EOV.css">
+    <script type="module" crossorigin src="/subway-qr-guide/assets/main-CcsFIG0r.js"></script>
+    <link rel="modulepreload" crossorigin href="/subway-qr-guide/assets/lines-B57n_652.js">
+    <link rel="stylesheet" crossorigin href="/subway-qr-guide/assets/main-DlbGzdxC.css">
   <link rel="manifest" href="/subway-qr-guide/manifest.webmanifest"></head>
   <body>
     <div id="app">
       <div class="boot-top"></div>
+      <div class="boot" id="boot-wait">
+        <p>Subway QR Guide</p>
+        <p><span lang="en">Loading…</span> · <span lang="ko">불러오는 중…</span> · <span lang="ja">読み込み中…</span> · <span lang="zh">加载中…</span></p>
+      </div>
       <div class="boot" id="boot-old" hidden>
         <p lang="en">This browser is too old for the app. Please update it or your phone's software.</p>
         <p lang="ko">브라우저가 오래되어 앱을 열 수 없어요. 브라우저나 휴대폰 소프트웨어를 업데이트해 주세요.</p>
